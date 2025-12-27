@@ -127,7 +127,7 @@ mod tui {
                             "▪▪▪▪▪",
                         ])
                         .template("{spinner:.blue} {msg}")
-                        .unwrap()
+                        .unwrap(),
                 );
                 lock.set_message(String::from(message));
             };

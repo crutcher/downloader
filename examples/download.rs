@@ -18,13 +18,12 @@ struct SimpleReporterPrivate {
     max_progress: Option<u64>,
     message: String,
 }
-struct SimpleReporter {
+pub struct SimpleReporter {
     private: std::sync::Mutex<Option<SimpleReporterPrivate>>,
 }
 
 impl SimpleReporter {
-    #[cfg(not(feature = "tui"))]
-    fn create() -> std::sync::Arc<Self> {
+    pub fn create() -> std::sync::Arc<Self> {
         std::sync::Arc::new(Self {
             private: std::sync::Mutex::new(None),
         })

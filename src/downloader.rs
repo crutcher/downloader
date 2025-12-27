@@ -111,7 +111,7 @@ impl Downloader {
         }
 
         Ok(crate::backend::run(
-            &mut self.client,
+            &self.client,
             to_process,
             self.retries,
             self.parallel_requests,
@@ -137,7 +137,7 @@ impl Downloader {
         }
 
         let result = crate::backend::async_run(
-            &mut self.client,
+            &self.client,
             to_process,
             self.retries,
             self.parallel_requests,
@@ -174,7 +174,7 @@ impl Builder {
     /// Set the connection timeout.
     ///
     /// The default is 30s.
-    pub fn connect_timeout(&mut self, timeout: std::time::Duration) -> &mut Self {
+    pub const fn connect_timeout(&mut self, timeout: std::time::Duration) -> &mut Self {
         self.connect_timeout = timeout;
         self
     }
@@ -182,7 +182,7 @@ impl Builder {
     /// Set the timeout.
     ///
     /// The default is 5min.
-    pub fn timeout(&mut self, timeout: std::time::Duration) -> &mut Self {
+    pub const fn timeout(&mut self, timeout: std::time::Duration) -> &mut Self {
         self.timeout = timeout;
         self
     }
@@ -190,7 +190,7 @@ impl Builder {
     /// Set the number of parallel requests.
     ///
     /// The default is 32.
-    pub fn parallel_requests(&mut self, count: u16) -> &mut Self {
+    pub const fn parallel_requests(&mut self, count: u16) -> &mut Self {
         self.parallel_requests = count;
         self
     }
@@ -198,7 +198,7 @@ impl Builder {
     /// Set the number of retries.
     ///
     /// The default is 3.
-    pub fn retries(&mut self, count: u16) -> &mut Self {
+    pub const fn retries(&mut self, count: u16) -> &mut Self {
         self.retries = count;
         self
     }

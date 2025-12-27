@@ -6,20 +6,20 @@
 use crate::{Download, DownloadSummary, Error, Result, Verification};
 
 use futures::stream::{self, StreamExt};
-use rand::seq::SliceRandom;
 
+use rand::prelude::IndexedRandom;
 use std::io::{Seek, SeekFrom, Write};
 
 fn select_url(urls: &[String]) -> String {
     assert!(!urls.is_empty());
-    urls.choose(&mut rand::thread_rng()).unwrap().clone()
+    urls.choose(&mut rand::rng()).unwrap().clone()
 }
 
 async fn download_url(
     client: reqwest::Client,
     url: String,
     writer: &mut std::io::BufWriter<std::fs::File>,
-    progress: &mut crate::Progress,
+    progress: &crate::Progress,
     message: &str,
 ) -> u16 {
     if let Ok(mut response) = client.get(&url).send().await {
@@ -30,7 +30,7 @@ async fn download_url(
         progress.setup(total, message);
 
         while let Some(bytes) = response.chunk().await.unwrap_or(None) {
-            if writer.write_all(&bytes).is_err() {}
+            writer.write_all(&bytes).unwrap();
 
             current += bytes.len() as u64;
             progress.progress(current);
@@ -82,7 +82,7 @@ async fn download(
     let mut urls = std::mem::take(&mut download.urls);
     assert!(!urls.is_empty());
 
-    let mut progress = download.progress.expect("This has been set!").clone();
+    let progress = download.progress.expect("This has been set!").clone();
     let mut message = String::new();
 
     let mut download_successful = false;
@@ -113,7 +113,7 @@ async fn download(
                     client.clone(),
                     url.clone(),
                     &mut writer,
-                    &mut progress,
+                    &progress,
                     &message,
                 )
                 .await,
@@ -159,7 +159,7 @@ async fn download(
 
 /// Run the provided list of `downloads`, using the provided `client`
 pub(crate) fn run(
-    client: &mut reqwest::Client,
+    client: &reqwest::Client,
     downloads: Vec<Download>,
     retries: u16,
     parallel_requests: u16,
@@ -179,7 +179,7 @@ pub(crate) fn run(
 }
 
 pub(crate) async fn async_run(
-    client: &mut reqwest::Client,
+    client: &reqwest::Client,
     downloads: Vec<Download>,
     retries: u16,
     parallel_requests: u16,
